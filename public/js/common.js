@@ -307,8 +307,26 @@ ${back}${head}${top}${face}
   function genId() {
     return (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 20);
   }
+  // 页面内确认对话框（有些浏览器 / 内嵌画面会挡掉系统的 confirm 视窗）
+  function ask(msg, okText = '确定') {
+    return new Promise((resolve) => {
+      const m = document.createElement('div');
+      m.className = 'modal';
+      m.style.zIndex = 9000;
+      m.innerHTML = `<div class="card" style="width:min(460px,94vw);text-align:center"><div class="ask-msg" style="font-size:22px;font-weight:900;margin:6px 0 18px;line-height:1.5"></div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" data-v="0">取消</button><button class="btn orange" data-v="1"></button></div></div>`;
+      m.querySelector('.ask-msg').textContent = msg;
+      m.querySelector('[data-v="1"]').textContent = okText;
+      const done = (v) => { m.remove(); document.removeEventListener('keydown', key); resolve(v); };
+      const key = (e) => { if (e.key === 'Escape') done(false); if (e.key === 'Enter') done(true); };
+      m.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) done(b.dataset.v === '1'); else if (e.target === m) done(false); });
+      document.addEventListener('keydown', key);
+      document.body.appendChild(m);
+      m.querySelector('[data-v="1"]').focus();
+    });
+  }
   const OPT_LETTERS = ['A', 'B', 'C', 'D'];
   const OPT_COLORS = ['#ff8a3d', '#3d9bff', '#3fc46b', '#9b5cff'];
 
-  window.ZPP = { AVATARS, AV, avatarSVG, Sound, Celebrate, esc, fmtTime, toast, genId, OPT_LETTERS, OPT_COLORS };
+  window.ZPP = { ask, AVATARS, AV, avatarSVG, Sound, Celebrate, esc, fmtTime, toast, genId, OPT_LETTERS, OPT_COLORS };
 })();

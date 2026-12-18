@@ -185,11 +185,11 @@
     $('btnStart').textContent = !Q.length ? '请先添加题目' : !players.length ? '等待学生加入…' : `🏁 开始比赛！（${players.length} 人）`;
     renderSettings();
   }
-  $('pGrid').addEventListener('click', (e) => {
+  $('pGrid').addEventListener('click', async (e) => {
     const id = e.target.dataset.kick;
     if (!id) return;
     const p = S.players.find((x) => x.id === id);
-    if (p && confirm(`确定要把「${p.name}」移出房间吗？`)) socket.emit('host:kick', id);
+    if (p && await ZPP.ask(`确定要把「${p.name}」移出房间吗？`)) socket.emit('host:kick', id);
   });
   $('btnBots').onclick = () => socket.emit('host:addBots', 10, (r) => r.ok && toast(`已加入 ${r.added} 个测试机器人`, 'ok'));
   $('btnNoBots').onclick = () => socket.emit('host:removeBots');
@@ -198,13 +198,13 @@
       await navigator.clipboard.writeText(joinUrl);
       toast('链接已复制', 'ok');
     } catch (e) {
-      prompt('请复制这个链接：', joinUrl);
+      toast('请手动复制：' + joinUrl);
     }
   };
   $('btnQrBig').onclick = () => $('qrModal').classList.remove('hidden');
   $('qrClose').onclick = () => $('qrModal').classList.add('hidden');
-  $('btnClose').onclick = () => {
-    if (!confirm('确定要关闭这个房间吗？所有学生都会离开。')) return;
+  $('btnClose').onclick = async () => {
+    if (!await ZPP.ask('确定要关闭这个房间吗？所有学生都会离开。')) return;
     socket.emit('host:closeRoom', null, () => {
       localStorage.removeItem('zpp_host');
       session = null;
@@ -284,13 +284,13 @@
       if (msg) toast(msg, 'ok');
     });
   }
-  $('qList').addEventListener('click', (e) => {
+  $('qList').addEventListener('click', async (e) => {
     const t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.edit) openEditor(+t.dataset.edit);
     if (t.dataset.del) {
       const i = +t.dataset.del;
-      if (confirm(`确定删除第 ${i + 1} 题吗？`)) {
+      if (await ZPP.ask(`确定删除第 ${i + 1} 题吗？`)) {
         const list = Q.slice();
         list.splice(i, 1);
         pushQuestions(list, '已删除');
@@ -307,12 +307,12 @@
   });
   $('btnAddQ').onclick = () => openEditor(-1);
   $('btnSample').onclick = async () => {
-    if (Q.length && !confirm('载入示范题会取代目前的题目，确定吗？（可先导出题库备份）')) return;
+    if (Q.length && !await ZPP.ask('载入示范题会取代目前的题目，确定吗？（可先导出题库备份）')) return;
     const list = await fetch('/api/sample-questions').then((r) => r.json());
     pushQuestions(list, `已载入 ${list.length} 道示范题`);
   };
-  $('btnClearQ').onclick = () => {
-    if (confirm('确定清空全部题目吗？')) pushQuestions([], '已清空');
+  $('btnClearQ').onclick = async () => {
+    if (await ZPP.ask('确定清空全部题目吗？')) pushQuestions([], '已清空');
   };
   $('btnExport').onclick = () => {
     const blob = new Blob([JSON.stringify(Q, null, 2)], { type: 'application/json' });
@@ -619,8 +619,8 @@
 
   $('btnPause').onclick = () => socket.emit('host:pause');
   $('btnResumeG').onclick = () => socket.emit('host:resume');
-  $('btnEnd').onclick = () => {
-    if (confirm('确定要现在结束比赛吗？')) socket.emit('host:end');
+  $('btnEnd').onclick = async () => {
+    if (await ZPP.ask('确定要现在结束比赛吗？')) socket.emit('host:end');
   };
   function renderMusicBtn() {
     $('btnMusic').textContent = musicPref ? '🎵 音乐：开' : '🎵 音乐：关';
@@ -704,14 +704,14 @@
   $('btnExcel').onclick = () => {
     location.href = `/api/report/${session.code}?token=${encodeURIComponent(session.token)}`;
   };
-  $('btnAgain').onclick = () => {
-    if (!confirm('重新比赛会清除这一轮的成绩（建议先下载 Excel），确定吗？')) return;
+  $('btnAgain').onclick = async () => {
+    if (!await ZPP.ask('重新比赛会清除这一轮的成绩（建议先下载 Excel），确定吗？')) return;
     celebrate.stop();
     R = null;
     socket.emit('host:restart', null, () => socket.emit('host:start', null, (r) => !r.ok && toast(r.error, 'err')));
   };
-  $('btnEdit').onclick = () => {
-    if (!confirm('回到大厅会清除这一轮的成绩（建议先下载 Excel），确定吗？')) return;
+  $('btnEdit').onclick = async () => {
+    if (!await ZPP.ask('回到大厅会清除这一轮的成绩（建议先下载 Excel），确定吗？')) return;
     celebrate.stop();
     R = null;
     socket.emit('host:restart');
