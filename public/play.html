@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#7fd0ff">
+<title>知识跑跑赛 · 学生</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏃</text></svg>">
+</head>
+<body>
+<div class="netbar hidden" id="netbar">📶 网络中断，正在重新连接…（你的进度会保留）</div>
+<div class="play">
+
+  <!-- 加入 -->
+  <section id="vJoin" class="card join-card">
+    <h1 class="logo">知识跑跑赛</h1>
+    <label class="lbl">🔢 房间号码</label>
+    <input class="input" id="inCode" inputmode="numeric" maxlength="6" placeholder="6 位数字" style="text-align:center;letter-spacing:6px;font-size:28px">
+    <label class="lbl">😊 你的名字</label>
+    <input class="input" id="inName" maxlength="10" placeholder="例如：小明" style="text-align:center">
+    <label class="lbl">🏃 选择你的跑步角色</label>
+    <div class="av-grid" id="avGrid"></div>
+    <button class="btn orange huge block" id="btnJoin" style="margin-top:14px">出发！➜</button>
+  </section>
+
+  <!-- 等待 -->
+  <section id="vWait" class="hidden wait">
+    <div class="av dance" id="waitAv"></div>
+    <h2 id="waitName"></h2>
+    <div class="card" style="display:inline-block;padding:14px 26px">
+      <div style="font-size:24px;font-weight:900">✅ 已加入房间 <span id="waitCode" style="color:var(--orange)"></span></div>
+      <div class="muted" style="font-size:20px;margin-top:6px">等待老师开始比赛<span class="dots"></span></div>
+      <div class="muted" style="margin-top:6px">目前 <b id="waitCount">1</b> 位同学</div>
+    </div>
+    <div style="margin-top:18px"><button class="btn ghost small" id="btnLeave">换名字 / 离开</button></div>
+  </section>
+
+  <!-- 比赛 -->
+  <section id="vGame" class="hidden" style="display:flex;flex-direction:column;flex:1">
+    <div class="topbar">
+      <div class="who"><span class="av" id="gAv"></span><span id="gName"></span></div>
+      <button class="btn ghost small" id="btnSound">🔊</button>
+    </div>
+    <div class="stat-bar">
+      <div class="stat"><b id="sRank">-</b><small>我的排名</small></div>
+      <div class="stat"><b id="sCorrect" style="color:#1f9a4a">0</b><small>答对</small></div>
+      <div class="stat"><b id="sWrong" style="color:#d63b3f">0</b><small>答错</small></div>
+      <div class="stat time"><b id="sTime">--:--</b><small id="sTimeLbl">剩余时间</small></div>
+    </div>
+    <div class="mini-track"><div class="finishline"></div><div class="me idle" id="meRunner"></div></div>
+    <div id="qArea" style="display:flex;flex-direction:column;flex:1">
+      <div class="qcard">
+        <div class="qno" id="qNo"></div>
+        <div class="qtext" id="qText"></div>
+        <img id="qImg" class="hidden" alt="">
+      </div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div id="doneArea" class="hidden wait">
+      <div class="av dance" id="doneAv"></div>
+      <h2 id="doneTitle">🏁 你到达终点了！</h2>
+      <p class="muted" style="font-size:20px">等待其他同学完成比赛<span class="dots"></span></p>
+    </div>
+  </section>
+
+  <!-- 结束 -->
+  <section id="vEnd" class="hidden card end-card">
+    <h2 style="font-size:34px;margin:4px 0">🎉 比赛结束！</h2>
+    <div class="av dance" id="endAv"></div>
+    <div class="muted" style="font-weight:800;font-size:20px">你的名次</div>
+    <div class="rankbig" id="endRank">-</div>
+    <div id="endMsg" style="font-size:22px;font-weight:900;margin:8px 0"></div>
+    <div class="end-stats">
+      <div class="stat"><b id="eCorrect" style="color:#1f9a4a">0</b><small>答对</small></div>
+      <div class="stat"><b id="eWrong" style="color:#d63b3f">0</b><small>答错</small></div>
+      <div class="stat"><b id="eAcc">0%</b><small>正确率</small></div>
+    </div>
+    <p class="muted">看看大屏幕上的领奖台吧！老师可能会再开一局哦～</p>
+  </section>
+</div>
+
+<div class="feedback hidden" id="fb"></div>
+<div class="overlay hidden" id="ovCount"><div class="big" id="ovCountNum">3</div><div class="msg">准备起跑！</div></div>
+<div class="overlay hidden" id="ovPause"><div class="big">⏸</div><div class="msg">老师暂停了比赛<br><span style="font-size:.6em">请稍等一下</span></div></div>
+<canvas id="fxCanvas"></canvas>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/play.js"></script>
+</body>
+</html>

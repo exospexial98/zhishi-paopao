@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>知识跑跑赛</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏃</text></svg>">
+</head>
+<body>
+<div class="home-wrap">
+  <h1 class="logo">知识跑跑赛</h1>
+  <div class="home-cast idle" id="cast"></div>
+  <div class="home-cards">
+    <div class="card">
+      <div style="font-size:54px">🧑‍🏫</div>
+      <h2>我是老师</h2>
+      <p class="muted" style="margin:0">创建房间、编辑题目、<br>在大屏幕上看比赛</p>
+      <a class="btn orange big block" href="/host.html">创建 / 管理房间</a>
+    </div>
+    <div class="card">
+      <div style="font-size:54px">🧒</div>
+      <h2>我是学生</h2>
+      <input class="input" id="code" inputmode="numeric" maxlength="6" placeholder="输入 6 位房间号码" style="text-align:center;letter-spacing:4px">
+      <button class="btn green big block" id="go">进入游戏 ➜</button>
+    </div>
+  </div>
+</div>
+<script src="/js/common.js"></script>
+<script>
+  const cast = document.getElementById('cast');
+  ['bunny','fox','panda','frog','chick','robot'].forEach((id,i)=>{
+    const d=document.createElement('div'); d.className='av'; d.style.animationDelay=(i*.15)+'s'; d.innerHTML=ZPP.avatarSVG(id); cast.appendChild(d);
+  });
+  const go=()=>{ const c=document.getElementById('code').value.replace(/\D/g,''); if(c.length!==6) return ZPP.toast('请输入 6 位房间号码','err'); location.href='/play.html?room='+c; };
+  document.getElementById('go').onclick=go;
+  document.getElementById('code').addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+</script>
+</body>
+</html>

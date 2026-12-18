@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识跑跑赛 · 老师端</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏃</text></svg>">
+</head>
+<body>
+
+<!-- 开始画面 -->
+<section id="vHome" class="home-wrap">
+  <h1 class="logo">知识跑跑赛</h1>
+  <div class="home-cast idle" id="cast"></div>
+  <div class="card" style="width:min(460px,92vw);display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0">🧑‍🏫 老师端</h2>
+    <button class="btn orange huge block" id="btnCreate">➕ 创建新房间</button>
+    <button class="btn ghost block hidden" id="btnResume">↩ 回到上次的房间 <span id="lastCode"></span></button>
+    <p class="muted" style="margin:0;font-size:15px">房间会自动载入“我的题库”（保存在这台电脑）。<br>第一次使用会载入 Sejarah T4 Bab 1 题库（50 题）。</p>
+  </div>
+</section>
+
+<!-- 大厅：等候学生 + 题目 + 设定 -->
+<section id="vLobby" class="hidden">
+  <div class="lobby">
+    <div class="lobby-head">
+      <h1 class="logo">知识跑跑赛</h1>
+      <div class="row">
+        <button class="btn ghost small" id="btnMute">🔊 音效</button>
+        <button class="btn ghost small" id="btnClose">🚪 关闭房间</button>
+      </div>
+    </div>
+
+    <!-- 左：加入信息 + 学生 -->
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card joinbox">
+        <div style="font-weight:800;font-size:18px">📱 扫码或输入房间号码加入</div>
+        <div class="code" id="codeBig">------</div>
+        <img class="qr" id="qrImg" alt="二维码">
+        <div class="url" id="joinUrl"></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn small" id="btnCopy">📋 复制链接</button>
+          <button class="btn small purple" id="btnQrBig">🔍 放大二维码</button>
+        </div>
+        <p class="muted" id="lanTip" style="font-size:13px;margin:8px 0 0"></p>
+      </div>
+      <div class="card">
+        <div class="sec-title"><h3>🧒 学生 <span id="pCount">0</span> 人</h3>
+          <div class="row">
+            <button class="btn small ghost" id="btnBots" title="用来测试多人画面">🤖 +10 测试机器人</button>
+            <button class="btn small ghost hidden" id="btnNoBots">移除机器人</button>
+          </div>
+        </div>
+        <div class="players-grid" id="pGrid"></div>
+        <p class="muted" id="pEmpty" style="text-align:center">等待学生加入<span class="dots"></span></p>
+      </div>
+    </div>
+
+    <!-- 右：设定 + 题目 -->
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <div class="card">
+        <div class="sec-title"><h3>⚙️ 比赛设定</h3><span class="muted" id="setHint"></span></div>
+        <div class="mode-cards">
+          <div class="mode-card" data-mode="time">
+            <h4>⏱ 限时赛</h4>
+            <div class="muted" style="margin-bottom:8px">时间到时，答对最多的同学获胜</div>
+            <div class="seg" id="durSeg">
+              <button data-d="180">3 分钟</button><button data-d="300">5 分钟</button><button data-d="600">10 分钟</button>
+            </div>
+            <div class="row" style="margin-top:8px">自定义 <input class="num-in" id="durCustom" type="number" min="1" max="60"> 分钟</div>
+          </div>
+          <div class="mode-card" data-mode="target">
+            <h4>🏁 终点赛</h4>
+            <div class="muted" style="margin-bottom:8px">答对指定题数就到达终点</div>
+            <div class="row">答对 <input class="num-in" id="targetIn" type="number" min="1"> 题到终点</div>
+            <div class="row" style="margin-top:8px">最长 <input class="num-in" id="limitIn" type="number" min="1" max="60"> 分钟</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="min-width:0">
+        <div class="sec-title">
+          <h3>📝 题目 <span id="qCount">0</span> 道</h3>
+          <div class="row">
+            <button class="btn small green" id="btnAddQ">➕ 新增题目</button>
+            <button class="btn small ghost" id="btnSample">📚 载入 Sejarah T4 Bab 1（50 题）</button>
+            <button class="btn small ghost" id="btnExport">⬇ 导出题库</button>
+            <label class="btn small ghost" style="margin:0">⬆ 导入题库<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+            <button class="btn small ghost" id="btnClearQ">🗑 清空</button>
+          </div>
+        </div>
+        <div class="qlist" id="qList"></div>
+      </div>
+
+      <div class="start-bar">
+        <button class="btn green huge" id="btnStart">🏁 开始比赛！</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 比赛大屏幕 -->
+<section id="vRace" class="hidden">
+  <div id="race">
+    <div class="clouds" id="clouds"><div class="sun"></div></div>
+    <div class="hud">
+      <div class="logo">知识跑跑赛</div>
+      <div class="roomtag">房间 <b id="raceCode"></b></div>
+      <div class="spacer"></div>
+      <div class="timer" id="timer">00:00<small id="timerLbl">剩余时间</small></div>
+      <div class="spacer"></div>
+      <div class="top3" id="top3"><h4>🏆 前三名</h4><div id="top3List"></div></div>
+    </div>
+    <div class="stands" id="stands"><div class="crowd" id="crowd"></div></div>
+    <div class="field" id="field"></div>
+    <div class="race-ctrl" id="raceCtrl">
+      <button class="btn small orange" id="btnPause">⏸ 暂停</button>
+      <button class="btn small green hidden" id="btnResumeG">▶ 继续</button>
+      <button class="btn small red" id="btnEnd">⏹ 结束比赛</button>
+      <button class="btn small ghost" id="btnMusic">🎵 音乐：开</button>
+      <button class="btn small ghost" id="btnFull">⛶ 全屏</button>
+    </div>
+  </div>
+</section>
+
+<!-- 结果 -->
+<section id="vResults" class="hidden">
+  <div id="results">
+    <div class="res-wrap">
+      <div class="row" style="justify-content:space-between">
+        <h1 class="logo" style="font-size:44px;margin:0">🎉 比赛结束！</h1>
+        <div class="row">
+          <button class="btn green" id="btnExcel">📊 下载 Excel 成绩报告</button>
+          <button class="btn orange" id="btnAgain">🔁 重新比赛</button>
+          <button class="btn ghost" id="btnEdit">📝 修改题目 / 设定</button>
+        </div>
+      </div>
+      <div class="podium" id="podium"></div>
+      <div class="card">
+        <div class="tabs"><button class="on" data-tab="rank">📋 全部排名</button><button data-tab="qs">📈 每题答题情况</button></div>
+        <div id="tabRank"></div>
+        <div id="tabQs" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 题目编辑窗 -->
+<div class="modal hidden" id="qModal">
+  <div class="card">
+    <h2 style="margin-top:0" id="qmTitle">新增题目</h2>
+    <label class="lbl">题型</label>
+    <div class="seg" id="qmType">
+      <button data-t="choice">🔤 选择题</button><button data-t="tf">✅ 判断题</button><button data-t="image">🖼 图片题</button>
+    </div>
+    <label class="lbl">题目内容</label>
+    <textarea class="input" id="qmText" rows="2" maxlength="300" placeholder="例如：5 + 7 = ？"></textarea>
+    <div id="qmImgBox">
+      <label class="lbl">图片 <span class="muted" id="qmImgHint">（可选）</span></label>
+      <div class="row">
+        <label class="btn small purple" style="margin:0">📷 选择图片<input type="file" id="qmImgFile" accept="image/*" hidden></label>
+        <button class="btn small ghost hidden" id="qmImgDel">移除图片</button>
+      </div>
+      <img class="img-prev hidden" id="qmImgPrev" alt="">
+    </div>
+    <div id="qmChoice">
+      <label class="lbl">答案选项（点圆圈选择正确答案，选项 C、D 可以留空）</label>
+      <div id="qmOpts"></div>
+    </div>
+    <div id="qmTf" class="hidden">
+      <label class="lbl">正确答案</label>
+      <div class="seg" id="qmTfSeg"><button data-a="0">✔ 对</button><button data-a="1">✘ 错</button></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn ghost" id="qmCancel">取消</button>
+      <button class="btn green" id="qmSave">💾 保存题目</button>
+    </div>
+  </div>
+</div>
+
+<!-- 大二维码 -->
+<div class="modal hidden" id="qrModal">
+  <div class="card" style="text-align:center;width:min(640px,96vw)">
+    <div style="font-size:30px;font-weight:900">扫码加入 · 房间号码</div>
+    <div class="joinbox"><div class="code" id="qrBigCode"></div></div>
+    <img id="qrBigImg" style="width:min(460px,80vw);border-radius:18px" alt="">
+    <div><button class="btn orange" id="qrClose" style="margin-top:12px">关闭</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ovCount" style="pointer-events:none"><div class="big" id="ovCountNum">3</div><div class="msg">准备起跑！</div></div>
+<div class="overlay hidden" id="ovPause" style="pointer-events:none"><div class="big">⏸</div><div class="msg">比赛暂停中</div></div>
+<canvas id="fxCanvas"></canvas>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/host.js"></script>
+</body>
+</html>
